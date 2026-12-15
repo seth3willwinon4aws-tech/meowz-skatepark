@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meowz Skatepark</title>
+<style>
+html,body{margin:0;height:100%;background:#150d2b;color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:linear-gradient(#150d2b,#2d1b5e 60%,#0f0a1f)}
+h1{margin:0;font-size:clamp(26px,6vw,46px);letter-spacing:.15em;color:#7fe3ff;text-shadow:0 0 18px #4cc9f0}
+#msg{font-weight:700;color:#ffd166;min-height:22px}
+#sub{font-size:13px;color:rgba(255,255,255,.6);max-width:360px}
+.track{position:relative;width:min(320px,80vw);height:6px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:30px}
+.board{position:absolute;top:-22px;left:0;width:46px;height:12px;border-radius:7px;background:#ff6b9d;animation:ride 2.2s ease-in-out infinite alternate}
+.board:before,.board:after{content:"";position:absolute;bottom:-5px;width:9px;height:9px;border-radius:50%;background:#fff}
+.board:before{left:6px}.board:after{right:6px}
+@keyframes ride{from{left:0}to{left:calc(100% - 46px)}}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:none}
+</style></head><body>
+<div id="load">
+  <h1>MEOWZ SKATEPARK</h1>
+  <div id="msg">waking up the park...</div>
+  <div id="sub">the server naps when nobody's around, first load can take up to a minute</div>
+  <div class="track"><div class="board"></div></div>
+</div>
+<iframe id="game" allow="autoplay; fullscreen"></iframe>
+<script>
+// put your render link here (no trailing slash)
+var GAME_URL = 'https://YOUR-APP-NAME.onrender.com';
+
+var msgs = ['waking up the park...', 'waxing the boards...', 'sweeping the ramps...', 'feeding the cats...', 'almost there...'];
+var t0 = Date.now(), done = false, i = 0;
+var msg = document.getElementById('msg');
+setInterval(function () { if (!done) msg.textContent = msgs[Math.min(msgs.length - 1, ++i % (msgs.length))]; }, 4000);
+function ready() {
+  if (done) return; done = true;
+  var f = document.getElementById('game'); f.src = GAME_URL; f.style.display = 'block';
+  f.onload = function () { document.getElementById('load').style.display = 'none'; };
+}
+function ping() {
+  if (done) return;
+  var c = new AbortController(), to = setTimeout(function () { c.abort(); }, 8000);
+  fetch(GAME_URL + '/health?t=' + Date.now(), { cache: 'no-store', signal: c.signal })
+    .then(function (r) { return r.text(); })
+    .then(function (t) { clearTimeout(to); if (t.trim() === 'ok') ready(); else setTimeout(ping, 2000); })
+    .catch(function () { clearTimeout(to); setTimeout(ping, 2000); });
+}
+ping();
+</script></body></html>
