@@ -62,6 +62,7 @@ body.touchy #log{max-height:110px}
 #go:active{transform:scale(.98)}
 #err{color:#ff8a8a;font-size:13px;margin-top:8px;min-height:16px;text-align:center}
 #coins{color:#9be7ff;font-weight:700;margin-top:2px}
+#fs{position:absolute;right:150px;top:calc(176px + env(safe-area-inset-top));pointer-events:auto;background:rgba(15,18,28,.6);border:0;border-radius:10px;color:#fff;font-size:16px;padding:6px 10px}
 #shopBtn{position:absolute;right:60px;top:calc(176px + env(safe-area-inset-top));pointer-events:auto;background:#ffd166;color:#222;border:0;border-radius:10px;font-weight:800;font-size:13px;padding:6px 10px}
 #shop{position:fixed;inset:0;z-index:25;background:rgba(10,12,20,.75);display:flex;align-items:center;justify-content:center;padding:12px;touch-action:auto}
 #shopBox{background:#222a3f;border-radius:18px;width:min(720px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
@@ -98,14 +99,14 @@ body.touchy #act{bottom:calc(190px + env(safe-area-inset-bottom))}
 #mgHud{background:rgba(15,18,28,.78);padding:7px 14px;border-radius:12px;font-weight:700;font-size:15px;white-space:nowrap;display:none}
 #mgQuit{pointer-events:auto;background:#e63946;color:#fff;border:0;border-radius:10px;padding:7px 11px;font-weight:700;cursor:pointer}
 body.bowling #mgBar{top:calc(10px + env(safe-area-inset-top));left:auto;right:12px;transform:none}
-body.bowling #lb,body.bowling #emotes,body.bowling #shopBtn,body.bowling #mute,body.bowling #touch,body.bowling #mini,body.bowling #hint,body.bowling #act{display:none!important}
+body.bowling #lb,body.bowling #emotes,body.bowling #shopBtn,body.bowling #mute,body.bowling #fs,body.bowling #touch,body.bowling #mini,body.bowling #hint,body.bowling #act{display:none!important}
 body.touchy.bowling #chat{display:none}
 #mgTouch{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:none;z-index:7;pointer-events:none}
 #mgTouch button{pointer-events:auto;position:absolute;bottom:0;width:84px;height:84px;border-radius:50%;border:3px solid rgba(255,255,255,.4);background:rgba(15,18,28,.6);color:#fff;font-size:28px;font-weight:800;touch-action:none}
 #bwL{left:18px}#bwR{left:116px}#bwGo{right:18px;width:104px!important;height:104px!important;font-size:20px!important}
 body.touchy.bowling #mgTouch{display:block}
 body.whack #mgBar{top:calc(10px + env(safe-area-inset-top));left:auto;right:12px;transform:none}
-body.whack #lb,body.whack #emotes,body.whack #shopBtn,body.whack #mute,body.whack #touch,body.whack #mini,body.whack #hint,body.whack #act{display:none!important}
+body.whack #lb,body.whack #emotes,body.whack #shopBtn,body.whack #mute,body.whack #fs,body.whack #touch,body.whack #mini,body.whack #hint,body.whack #act{display:none!important}
 body.touchy.whack #chat{display:none}
 </style>
 </head>
@@ -117,6 +118,7 @@ body.touchy.whack #chat{display:none}
   <div id="lb"></div>
   <canvas id="mini" width="150" height="105"></canvas>
   <button id="shopBtn">🛒 shop</button>
+  <button id="fs" title="fullscreen">⛶</button>
   <button id="mute">🔊</button>
 </div>
 <div id="emotes" class="hidden"></div>
@@ -1647,6 +1649,16 @@ $('cin').addEventListener('blur', () => $('chat').classList.remove('focus'));
 $('send').addEventListener('click', () => { sendChat(); $('cin').blur(); });
 function toggleMute() { muted = !muted; $('mute').textContent = muted ? '🔇' : '🔊'; }
 $('mute').addEventListener('click', toggleMute);
+function toggleFs() {
+  const d = document, el = d.documentElement, on = d.fullscreenElement || d.webkitFullscreenElement;
+  try {
+    if (on) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) throw 0;
+    const r = req.call(el); if (r && r.catch) r.catch(() => { window.open(location.href, '_blank'); });
+  } catch (e) { window.open(location.href, '_blank'); }
+}
+$('fs').addEventListener('click', () => { toggleFs(); $('fs').blur(); });
 // touch joystick
 cv.addEventListener('touchstart', e => {
   if (!joined || mg) return;
